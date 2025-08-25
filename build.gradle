@@ -1,12 +1,13 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.5.5'
+	id 'org.springframework.boot' version '3.5.5' apply false // No generamos bootJar
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'maven-publish'
 }
 
 group = 'com.crediya'
-version = '0.0.1'
-description = 'Demo project for Spring Boot'
+version = '0.0.2'
+description = 'Demo project for Spring Boot as a library'
 
 java {
 	toolchain {
@@ -19,14 +20,41 @@ repositories {
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-webflux'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testImplementation 'io.projectreactor:reactor-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	// Solo WebFlux
+	implementation 'org.springframework.boot:spring-boot-starter-webflux:3.5.5'
+
+	// Lombok
 	compileOnly 'org.projectlombok:lombok:1.18.32'
 	annotationProcessor 'org.projectlombok:lombok:1.18.32'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+
+tasks.named("jar") {
+	enabled = true
+}
+
+// Publicación a GitHub Packages
+publishing {
+	publications {
+		mavenJava(MavenPublication) {
+			from components.java
+			groupId = 'com.crediya'
+			artifactId = 'library'
+			version = '0.0.2'
+		}
+	}
+	repositories {
+		maven {
+			name = "GitHubPackages"
+			url = uri("https://maven.pkg.github.com/crediya-microservices/library")
+			credentials {
+				username = project.findProperty("gpr.user") ?: System.getenv("USERNAME_GITHUB")
+				password = project.findProperty("gpr.key") ?: System.getenv("TOKEN_GITHUB")
+			}
+		}
+	}
 }
